@@ -1,0 +1,8 @@
+{
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "maven.executable.preferMavenWrapper": true,
+  "files.exclude": {
+    "**/target": true
+  },
+  "java.compile.nullAnalysis.mode": "automatic"
+}

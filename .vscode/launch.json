@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "customer-service (8081)",
+      "request": "launch",
+      "mainClass": "com.ticketflow.customerservice.CustomerServiceApplication",
+      "projectName": "customer-service"
+    },
+    {
+      "type": "java",
+      "name": "api-gateway (8080)",
+      "request": "launch",
+      "mainClass": "com.ticketflow.apigateway.ApiGatewayApplication",
+      "projectName": "api-gateway"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "TicketFlow : tout lancer",
+      "configurations": ["customer-service (8081)", "api-gateway (8080)"]
+    }
+  ]
+}

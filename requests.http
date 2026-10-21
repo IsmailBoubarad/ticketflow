@@ -1,0 +1,41 @@
+### Toutes les requêtes passent par le gateway (port 8080)
+### Clique sur "Send Request" au-dessus de chaque bloc (extension REST Client)
+
+### Créer un client -> 201
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{"firstName":"Basma","lastName":"Alami","email":"basma@example.com","phone":"+212600000000"}
+
+### Lister les clients -> 200
+GET http://localhost:8080/api/customers
+
+### Lire le client 1 -> 200
+GET http://localhost:8080/api/customers/1
+
+### Modifier le client 1 -> 200
+PUT http://localhost:8080/api/customers/1
+Content-Type: application/json
+
+{"firstName":"Basma","lastName":"Alami","email":"basma.alami@example.com","phone":"+212611111111"}
+
+### Email invalide -> 400
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{"firstName":"X","lastName":"Y","email":"pas-un-email"}
+
+### Client inexistant -> 404
+GET http://localhost:8080/api/customers/999
+
+### Supprimer le client 1 -> 204
+DELETE http://localhost:8080/api/customers/1
+
+### Route inconnue -> 404 (aucune route du gateway ne correspond)
+GET http://localhost:8080/api/unknown
+
+### Routes connues du gateway
+GET http://localhost:8080/actuator/gateway/routes
+
+### Santé du gateway
+GET http://localhost:8080/actuator/health
