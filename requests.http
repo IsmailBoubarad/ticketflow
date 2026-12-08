@@ -58,3 +58,16 @@ Content-Type: application/json
 
 ### Liste des réservations -> 200
 GET http://localhost:8083/api/bookings
+
+### ===================== TP5 — Circuit breaker =====================
+### Événement absent -> 404 (ignoré par le breaker, à répéter au moins 4 fois)
+POST http://localhost:8083/api/bookings
+Content-Type: application/json
+
+{"eventId":999,"customerId":1,"quantity":2}
+
+### Arrêter event-service puis envoyer 10 fois -> 503 (jamais 201) ; circuit OPEN après les premiers échecs
+POST http://localhost:8083/api/bookings
+Content-Type: application/json
+
+{"eventId":1,"customerId":1,"quantity":2}

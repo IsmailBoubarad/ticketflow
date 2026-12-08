@@ -34,7 +34,7 @@ composants déjà présents des éléments planifiés et des choix restant à va
 | `discovery-server` | Service registry | Eureka | Done |
 | `event-service` | Events and seats catalog | Spring Web, JPA | Done |
 | `config-server` | Centralized configuration | Spring Cloud Config | Planned |
-| `booking-service` | Booking and seat locking | OpenFeign, Resilience4J | In progress (TP4 OpenFeign) |
+| `booking-service` | Booking and seat locking | OpenFeign, Resilience4J | Done (TP4 OpenFeign, TP5 circuit breaker) |
 | `payment-service` | Simulated payment provider (random failures) | Resilience4J | Planned |
 | `notification-service` | Confirmation emails/SMS | Kafka consumer | Planned |
 | `web-frontend` | Event catalog and customer booking journey | Angular | Planned |
