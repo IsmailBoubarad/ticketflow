@@ -1,0 +1,24 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    # Eureka name: booking-service resolves "event-service" through this value.
+    name: event-service
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

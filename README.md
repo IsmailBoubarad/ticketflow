@@ -31,10 +31,10 @@ composants déjà présents des éléments planifiés et des choix restant à va
 |---|---|---|---|
 | `customer-service` | Customer profiles (CRUD) | Spring Web, JPA | Done |
 | `api-gateway` | Single entry point, routing, rate limiting | Spring Cloud Gateway | In progress |
-| `discovery-server` | Service registry | Eureka | Planned |
-| `event-service` | Events and seats catalog | Spring Web, JPA | Planned |
+| `discovery-server` | Service registry | Eureka | Done |
+| `event-service` | Events and seats catalog | Spring Web, JPA | Done |
 | `config-server` | Centralized configuration | Spring Cloud Config | Planned |
-| `booking-service` | Booking and seat locking | OpenFeign, Resilience4J | Planned |
+| `booking-service` | Booking and seat locking | OpenFeign, Resilience4J | In progress (TP4 OpenFeign) |
 | `payment-service` | Simulated payment provider (random failures) | Resilience4J | Planned |
 | `notification-service` | Confirmation emails/SMS | Kafka consumer | Planned |
 | `web-frontend` | Event catalog and customer booking journey | Angular | Planned |
