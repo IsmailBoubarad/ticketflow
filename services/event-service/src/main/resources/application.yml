@@ -5,6 +5,12 @@ spring:
   application:
     # Eureka name: booking-service resolves "event-service" through this value.
     name: event-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/ticketflow}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8180/realms/ticketflow/protocol/openid-connect/certs}
   jpa:
     open-in-view: false
     hibernate:

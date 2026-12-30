@@ -1,0 +1,33 @@
+<header class="top">
+  <h1>TicketFlow</h1>
+  @if (auth().isAuthenticated) {
+    <button class="btn" (click)="logout()">Se déconnecter</button>
+  } @else {
+    <button class="btn" (click)="login()">Se connecter</button>
+  }
+</header>
+
+<main>
+  @if (message()) { <p class="card" role="status">{{ message() }}</p> }
+
+  <h2>Événements</h2>
+  @for (e of events(); track e.id) {
+    <article class="card">
+      <div>
+        <b>{{ e.title }}</b>
+        <p>{{ e.venue }} · {{ e.startsAt | date: 'dd/MM/yyyy HH:mm' }} · {{ e.price }} MAD</p>
+        <p>{{ e.description }}</p>
+      </div>
+      @if (auth().isAuthenticated) { <button class="btn" (click)="book(e)">Réserver</button> }
+    </article>
+  } @empty { <p>Aucun événement.</p> }
+
+  @if (auth().isAuthenticated) {
+    <h2>Mes réservations</h2>
+    @for (b of bookings(); track b.id) {
+      <p class="card">{{ b.eventTitle }} · {{ b.quantity }} place(s) · {{ b.totalPrice }} MAD · {{ b.status }}</p>
+    } @empty { <p>Aucune réservation.</p> }
+  }
+</main>
+
+@if (auth().isAuthenticated) { <app-assistant /> }

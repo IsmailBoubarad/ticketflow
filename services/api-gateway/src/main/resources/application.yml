@@ -4,10 +4,22 @@ server:
 spring:
   application:
     name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/ticketflow}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8180/realms/ticketflow/protocol/openid-connect/certs}
   cloud:
     gateway:
       server:
         webflux:
+          # Every service registered in Eureka is reachable on /<service-id>/** (prefix removed).
+          # This is how ai-assistant-service is exposed: no dedicated route to write.
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
           # ROUTE: replaces the static http://localhost:8081 target with a load-balanced
           # logical name discovered from the Eureka registry (lb:// = LoadBalancer).
           routes:
@@ -29,7 +41,7 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
 
 management:
   endpoints:

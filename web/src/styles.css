@@ -1,0 +1,13 @@
+:root {
+  --violet-50: #f5f3ff;
+  --violet-100: #ede9fe;
+  --violet-700: #6d28d9;
+  --violet-900: #4c1d95;
+  --muted: #5b5670;
+  --shadow: 0 8px 24px rgb(76 29 149 / 18%);
+}
+body { margin: 0; font-family: system-ui, sans-serif; background: #fbfaff; color: #1f1b2e; }
+.card { background: #fff; border-radius: 12px; box-shadow: var(--shadow); }
+.btn { border: 0; border-radius: 8px; padding: .5rem .9rem; background: var(--violet-700); color: #fff; font-weight: 600; cursor: pointer; }
+.btn:disabled { opacity: .5; cursor: default; }
+input { padding: .5rem; border: 1px solid #c9c3dc; border-radius: 8px; font: inherit; }

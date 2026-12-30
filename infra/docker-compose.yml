@@ -6,6 +6,8 @@ services:
     container_name: customer-service
     ports:
       - "8081:8081"
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
 
   api-gateway:
     build:
@@ -15,7 +17,86 @@ services:
     ports:
       - "8080:8080"
     environment:
-      # Static wiring: inside the Compose network the service is reached by its container name
-      CUSTOMER_SERVICE_URL: http://customer-service:8081
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/ticketflow
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ticketflow/protocol/openid-connect/certs
     depends_on:
       - customer-service
+      - discovery-server
+      - keycloak
+
+  discovery-server:
+    build:
+      context: ..
+      dockerfile: services/discovery-server/Dockerfile
+    container_name: discovery-server
+    ports:
+      - "8761:8761"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.7
+    container_name: ticketflow-keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      # Poste de développement uniquement (port publié sur 127.0.0.1)
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:-admin}
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./keycloak/realm-ticketflow.json:/opt/keycloak/data/import/realm-ticketflow.json:ro
+
+  event-service:
+    build:
+      context: ..
+      dockerfile: services/event-service/Dockerfile
+    container_name: event-service
+    ports:
+      - "8082:8082"
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/ticketflow
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ticketflow/protocol/openid-connect/certs
+    depends_on:
+      - discovery-server
+      - keycloak
+
+  booking-service:
+    build:
+      context: ..
+      dockerfile: services/booking-service/Dockerfile
+    container_name: booking-service
+    ports:
+      - "8083:8083"
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/ticketflow
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ticketflow/protocol/openid-connect/certs
+    depends_on:
+      - discovery-server
+      - keycloak
+
+  ai-assistant-service:
+    build:
+      context: ..
+      dockerfile: services/ai-assistant-service/Dockerfile
+    container_name: ai-assistant-service
+    ports:
+      - "8086:8086"
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/ticketflow
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ticketflow/protocol/openid-connect/certs
+      # Fournisseur actif et modèles : valeurs de infra/.env (non versionné) ou ces défauts
+      AI_PROVIDER: ${AI_PROVIDER:-ollama}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-4-5}
+      # La clé : AUCUN défaut. Elle ne doit exister que dans infra/.env ou dans votre terminal.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    extra_hosts:
+      # Permet au conteneur d'atteindre Ollama installé sur la machine
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - discovery-server
+      - keycloak

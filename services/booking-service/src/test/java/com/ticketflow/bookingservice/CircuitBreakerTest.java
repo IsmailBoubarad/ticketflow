@@ -1,5 +1,6 @@
 package com.ticketflow.bookingservice;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -51,7 +52,7 @@ class CircuitBreakerTest {
     CircuitBreakerRegistry registry;
 
     private int book(long eventId) throws Exception {
-        return mvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
+        return mvc.perform(post("/api/bookings").with(jwt().jwt(j -> j.subject("salma"))).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"eventId\":" + eventId + ",\"customerId\":1,\"quantity\":1}"))
                 .andReturn().getResponse().getStatus();
     }
@@ -72,7 +73,7 @@ class CircuitBreakerTest {
 
         // 2) an existing event still reaches event-service
         int hitsBefore = EVENTS.hits.get();
-        mvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/bookings").with(jwt().jwt(j -> j.subject("salma"))).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"eventId\":1,\"customerId\":1,\"quantity\":1}"))
                 .andExpect(status().isCreated());
         assertThat(EVENTS.hits.get()).isEqualTo(hitsBefore + 1);

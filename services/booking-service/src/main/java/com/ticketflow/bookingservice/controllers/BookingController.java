@@ -6,7 +6,10 @@ import com.ticketflow.bookingservice.service.BookingService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
+import com.ticketflow.bookingservice.dto.AvailabilityResponse;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,18 +28,24 @@ public class BookingController {
     }
 
     @PostMapping
-    ResponseEntity<BookingResponse> create(@Valid @RequestBody BookingRequest req) {
-        BookingResponse created = BookingResponse.from(service.create(req));
+    ResponseEntity<BookingResponse> create(@Valid @RequestBody BookingRequest req,
+                                           @AuthenticationPrincipal Jwt jwt) {
+        BookingResponse created = BookingResponse.from(service.create(req, jwt.getSubject()));
         return ResponseEntity.created(URI.create("/api/bookings/" + created.id())).body(created);
     }
 
     @GetMapping
-    List<BookingResponse> list() {
-        return service.findAll().stream().map(BookingResponse::from).toList();
+    List<BookingResponse> list(@AuthenticationPrincipal Jwt jwt) {
+        return service.findMine(jwt.getSubject()).stream().map(BookingResponse::from).toList();
     }
 
     @GetMapping("/{id}")
-    BookingResponse get(@PathVariable Long id) {
-        return BookingResponse.from(service.get(id));
+    BookingResponse get(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+        return BookingResponse.from(service.getMine(id, jwt.getSubject()));
+    }
+
+    @GetMapping("/events/{eventId}/availability")
+    AvailabilityResponse availability(@PathVariable Long eventId) {
+        return service.availability(eventId);
     }
 }

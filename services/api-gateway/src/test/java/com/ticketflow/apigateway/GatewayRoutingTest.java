@@ -24,7 +24,8 @@ import org.springframework.test.context.DynamicPropertySource;
  * Starts the gateway on a random port and a tiny stub HTTP server standing in for
  * customer-service, so the routing can be tested without running the real service.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "eureka.client.enabled=false")
 class GatewayRoutingTest {
 
     private static final AtomicReference<String> lastBackendPath = new AtomicReference<>();
@@ -51,7 +52,8 @@ class GatewayRoutingTest {
 
     @DynamicPropertySource
     static void backendUrl(DynamicPropertyRegistry registry) {
-        registry.add("customer-service.url", () -> "http://127.0.0.1:" + backend.getAddress().getPort());
+        // "lb://customer-service" is resolved by the simple discovery client instead of Eureka
+        registry.add("spring.cloud.discovery.client.simple.instances.customer-service[0].uri", () -> "http://127.0.0.1:" + backend.getAddress().getPort());
     }
 
     @AfterAll
@@ -88,8 +90,9 @@ class GatewayRoutingTest {
     }
 
     @Test
-    void unknownPathsAreNotRouted() throws Exception {
-        assertThat(get("/api/unknown").statusCode()).isEqualTo(404);
+    void everythingElseRequiresAToken() throws Exception {
+        assertThat(get("/api/unknown").statusCode()).isEqualTo(401);
+        assertThat(get("/ai-assistant-service/api/assistant/chat").statusCode()).isEqualTo(401);
     }
 
     @Test

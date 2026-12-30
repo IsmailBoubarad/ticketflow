@@ -1,5 +1,6 @@
 package com.ticketflow.eventservice;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -23,7 +24,7 @@ class EventControllerTest {
 
     @Test
     void createThenGet() throws Exception {
-        mvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/events").with(organizer()).contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"title":"Jazz Night","venue":"Rabat","date":"2030-01-01T20:00:00","capacity":100}
                                 """))
@@ -38,5 +39,25 @@ class EventControllerTest {
     @Test
     void unknownEventIs404() throws Exception {
         mvc.perform(get("/api/events/999")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void onlyOrganizersCreateEventsAndDraftsStayHidden() throws Exception {
+        String draft = """
+                {"title":"Secret","venue":"Fes","date":"2030-01-01T20:00:00","capacity":10,"status":"DRAFT"}
+                """;
+        mvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON).content(draft))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/events").with(jwt()).contentType(MediaType.APPLICATION_JSON).content(draft))
+                .andExpect(status().isForbidden());
+        String location = mvc.perform(post("/api/events").with(organizer())
+                        .contentType(MediaType.APPLICATION_JSON).content(draft))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getHeader("Location");
+        mvc.perform(get(location)).andExpect(status().isNotFound());
+    }
+
+    private static org.springframework.test.web.servlet.request.RequestPostProcessor organizer() {
+        return jwt().authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ORGANIZER"));
     }
 }

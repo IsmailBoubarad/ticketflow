@@ -1,5 +1,6 @@
 package com.ticketflow.bookingservice;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -49,7 +50,7 @@ class BookingFeignTest {
 
     @Test
     void existingEventCreatesBooking() throws Exception {
-        mvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/bookings").with(jwt().jwt(j -> j.subject("salma"))).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"eventId\":1,\"customerId\":1,\"quantity\":2}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.eventTitle").value("Concert Gnawa"))
@@ -58,12 +59,42 @@ class BookingFeignTest {
 
     @Test
     void unknownEventIs404AndNothingIsSaved() throws Exception {
-        mvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/bookings").with(jwt().jwt(j -> j.subject("salma"))).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"eventId\":999,\"customerId\":1,\"quantity\":2}"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("Event not found in event-service"));
 
-        mvc.perform(get("/api/bookings"))
+        mvc.perform(get("/api/bookings").with(jwt().jwt(j -> j.subject("salma"))))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void everyoneOnlySeesTheirOwnBookings() throws Exception {
+        String created = mvc.perform(post("/api/bookings").with(jwt().jwt(j -> j.subject("owner")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"eventId\":1,\"customerId\":1,\"quantity\":3}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getHeader("Location");
+
+        mvc.perform(get("/api/bookings").with(jwt().jwt(j -> j.subject("owner"))))
+                .andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(get("/api/bookings").with(jwt().jwt(j -> j.subject("other"))))
+                .andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get(created).with(jwt().jwt(j -> j.subject("other"))))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/api/bookings")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void availabilitySubtractsTheHeldSeats() throws Exception {
+        mvc.perform(get("/api/bookings/events/1/availability").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.capacity").value(500))
+                .andExpect(result -> {
+                    var body = result.getResponse().getContentAsString();
+                    int held = com.jayway.jsonpath.JsonPath.read(body, "$.held");
+                    int remaining = com.jayway.jsonpath.JsonPath.read(body, "$.remaining");
+                    org.assertj.core.api.Assertions.assertThat(held + remaining).isEqualTo(500);
+                });
     }
 }

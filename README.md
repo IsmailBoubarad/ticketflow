@@ -37,8 +37,8 @@ composants déjà présents des éléments planifiés et des choix restant à va
 | `booking-service` | Booking and seat locking | OpenFeign, Resilience4J | Done (TP4 OpenFeign, TP5 circuit breaker) |
 | `payment-service` | Simulated payment provider (random failures) | Resilience4J | Planned |
 | `notification-service` | Confirmation emails/SMS | Kafka consumer | Planned |
-| `web-frontend` | Event catalog and customer booking journey | Angular | Planned |
-| `ai-assistant-service` | Read-only assistant via Telegram | Cloud AI provider + Telegram Bot API (to be confirmed) | Planned |
+| `web` | Event catalog, bookings and assistant chat panel | Angular | In progress |
+| `ai-assistant-service` | Read-only assistant ([TP10](services/ai-assistant-service/README.md)) | Spring AI, Ollama or Anthropic | Done |
 
 ## Roadmap
 

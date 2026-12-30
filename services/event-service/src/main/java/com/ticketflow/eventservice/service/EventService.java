@@ -2,6 +2,7 @@ package com.ticketflow.eventservice.service;
 
 import com.ticketflow.eventservice.dto.EventRequest;
 import com.ticketflow.eventservice.entities.Event;
+import com.ticketflow.eventservice.entities.EventStatus;
 import com.ticketflow.eventservice.exceptions.EventNotFoundException;
 import com.ticketflow.eventservice.repos.EventRepo;
 import java.util.List;
@@ -18,16 +19,18 @@ public class EventService {
         this.repo = repo;
     }
 
+    /** The public API only shows published events. */
     public List<Event> findAll() {
-        return repo.findAll();
+        return repo.findByStatus(EventStatus.PUBLISHED);
     }
 
     public Event get(Long id) {
-        return repo.findById(id).orElseThrow(() -> new EventNotFoundException(id));
+        return repo.findByIdAndStatus(id, EventStatus.PUBLISHED).orElseThrow(() -> new EventNotFoundException(id));
     }
 
     @Transactional
     public Event create(EventRequest req) {
-        return repo.save(new Event(req.title(), req.venue(), req.date(), req.capacity()));
+        return repo.save(new Event(req.title(), req.venue(), req.date(), req.capacity(),
+                req.description(), req.price(), req.status()));
     }
 }
